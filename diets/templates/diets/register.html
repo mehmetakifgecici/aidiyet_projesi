@@ -1,0 +1,63 @@
+{% extends 'diets/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-dark text-white text-center py-4">
+                <h3 class="fw-bold mb-0">Aidiyet'e Katıl 🥑</h3>
+            </div>
+            <div class="card-body p-4">
+                
+                <!-- GİZLİ HATALARI EKRANA BASTIĞIMIZ YER BURASI -->
+                {% if form.errors %}
+                    <div class="alert alert-danger shadow-sm">
+                        <h6 class="fw-bold mb-2">Lütfen aşağıdaki hataları düzeltin:</h6>
+                        <ul class="mb-0 small">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text small text-muted">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2 mt-3">Ücretsiz Kayıt Ol</button>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <div class="small">
+                    Zaten hesabınız var mı? <a href="{% url 'login' %}" class="fw-bold text-success text-decoration-none">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Django'nun form alanlarına otomatik Bootstrap CSS sınıfı eklemesi için küçük bir script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        let inputs = document.querySelectorAll("input");
+        inputs.forEach(function(input) {
+            input.classList.add("form-control");
+        });
+    });
+</script>
+{% endblock %}

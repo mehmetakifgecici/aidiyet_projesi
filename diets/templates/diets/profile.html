@@ -1,0 +1,63 @@
+{% extends 'diets/base.html' %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4 border-0 bg-light">
+            <div class="card-body text-center">
+                <h3 class="card-title fw-bold">🥑 {{ user.username }}</h3>
+                <p class="text-muted mb-3">Premium Durumu: <span class="badge bg-secondary">Aktif Değil</span></p>
+                <hr>
+                
+                {% if user.profile.current_diet %}
+                <div class="alert alert-info text-start mt-3 p-3 border-info shadow-sm">
+                    <small class="fw-bold d-block mb-1 text-primary">📌 Mevcut Planınız:</small>
+                    <span class="text-dark fs-6">{{ user.profile.current_diet.title }}<br><b>({{ user.profile.current_diet.calories }} kcal)</b></span>
+                </div>
+                {% endif %}
+                
+                <a href="{% url 'generate_diet' %}" class="btn btn-success w-100 fw-bold mt-2 py-2">Diyetimi Hesapla & Oluştur</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success shadow-sm">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0 fw-bold">Fiziksel Verilerim & Hedeflerim</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        {% for field in form %}
+                            {% if field.name == 'allergies' %}
+                                <div class="col-12 mb-4 mt-3">
+                                    <h6 class="fw-bold border-bottom pb-2">{{ field.label }}</h6>
+                                    <div class="d-flex flex-wrap gap-3 mt-2">
+                                        {{ field }}
+                                    </div>
+                                    <small class="text-muted">Alerjiniz olan besinleri işaretleyin (Eğer liste boşsa henüz sisteme alerji yüklenmemiştir).</small>
+                                </div>
+                            {% else %}
+                                <div class="col-md-6 mb-3 text-start" style="padding-bottom: 10px;">
+                                    <label class="fw-bold mb-1 text-secondary">{{ field.label }}</label>
+                                    {{ field }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">Bilgilerimi Güncelle & Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'diets/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 text-center mt-4">
+        <h2>🔥 Hedef Kaloriniz: <span class="text-success">{{ target_calories }} kcal</span></h2>
+        <p class="text-muted">Bazal Metabolizmanız: {{ bmr }} kcal | Koruma Kaloriniz: {{ daily_calories }} kcal</p>
+        
+        {% if projected_date_str %}
+        <div class="alert alert-info border-info text-start shadow-sm mb-4">
+            <h5 class="fw-bold mb-2">🗓️ Hedef ve Zaman Çizelgesi</h5>
+            <p class="mb-0">
+                <strong>{{ current_weight }} kg</strong> olan mevcut kilonuzdan, belirlediğiniz <strong>{{ target_weight }} kg</strong> hedefine ulaşmanız; 
+                hesaplanan tıbbi kalori değişim hızına göre ortalama <strong>{{ weeks_to_goal }} hafta</strong> sürecektir.
+            </p>
+            <hr>
+            <p class="mb-0 fw-bold text-success fs-5">
+                🎯 Tahmini Hedefe Ulaşma Tarihiniz: {{ projected_date_str }}
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="card p-3 mb-4 bg-light shadow-sm text-start">
+            <h5 class="fw-bold text-dark mb-3 text-center">📊 Günlük Makro İhtiyacınız</h5>
+            <div class="row text-center">
+                <div class="col-4">
+                    <span class="badge bg-danger fs-6 d-block mb-1">🍗 Protein</span>
+                    <strong class="fs-5 text-danger">{{ protein_grams }}g</strong>
+                </div>
+                <div class="col-4">
+                    <span class="badge bg-primary fs-6 d-block mb-1">🌾 Karbonhidrat</span>
+                    <strong class="fs-5 text-primary">{{ carb_grams }}g</strong>
+                </div>
+                <div class="col-4">
+                    <span class="badge bg-warning text-dark fs-6 d-block mb-1">🥑 Yağ</span>
+                    <strong class="fs-5 text-warning">{{ fat_grams }}g</strong>
+                </div>
+            </div>
+        </div>
+
+        <p class="mb-4">Seçtiğiniz hedefe, bütçenize ve beslenme tarzınıza en uygun haftalık planlar aşağıda listelenmiştir.</p>
+        
+        <div class="row">
+            {% for diet in matching_diets %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100 border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">{{ diet.calories }} Kalori Haftalık Planı</h5>
+                    </div>
+                    <div class="card-body d-flex flex-column text-start">
+                        <h4 class="fw-bold">{{ diet.title }}</h4>
+                        <span class="badge bg-secondary mb-2 w-50">{{ diet.get_diet_type_display }} / {{ diet.get_budget_level_display }}</span>
+                        <p class="fs-6 mt-2">{{ diet.description }}</p>
+                        
+                        <div class="accordion mb-3 mt-auto" id="accordion{{ diet.id }}">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ diet.id }}">
+                                    <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ diet.id }}" aria-expanded="false" aria-controls="collapse{{ diet.id }}">
+                                        🔍 7 Günlük Öğün İçeriğini İncele
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ diet.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ diet.id }}" data-bs-parent="#accordion{{ diet.id }}">
+                                    <div class="accordion-body bg-light" style="max-height: 200px; overflow-y: auto;">
+                                        {{ diet.meals_content|safe }}
+                                        
+                                        <div class="alert alert-warning mt-2 mb-0 p-2" style="font-size: 0.85rem;">
+                                            💡 <strong>Bilgi:</strong> Burada 7 farklı günlük diyetiniz bulunuyor. İstediğiniz gün istediğinizi kullanabilirsiniz; ancak ne kadar çeşitli günleri yaparsanız, metabolizmanız ve sağlığınız için o kadar iyidir.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'select_diet' diet.id %}" class="btn btn-outline-success w-100 fw-bold">Bu Diyeti Seç ve Başla</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning p-4">
+                    <h4 class="text-danger">Tam size göre bir diyet bulamadık!</h4>
+                    <p>Lütfen profilinizden bütçe veya beslenme tipini değiştirerek tekrar deneyin.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <a href="{% url 'profile' %}" class="btn btn-dark mt-4 mb-4">Kriterlerimi Değiştir</a>
+
+        <div class="mt-4 p-3 bg-light border text-muted small text-start rounded shadow-sm">
+            <strong>⚠️ Tıbbi Sorumluluk Reddi (Disclaimer):</strong> Aidiyet uygulaması tarafından sunulan kalori, makro ve zaman projeksiyonu hesaplamaları evrensel tıbbi formüllere (Mifflin-St Jeor) dayanmaktadır ancak profesyonel bir hekim tavsiyesi yerine geçmez.
+        </div>
+    </div>
+</div>
+{% endblock %}

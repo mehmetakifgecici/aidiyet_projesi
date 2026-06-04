@@ -1,0 +1,139 @@
+{% extends 'diets/base.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12 text-center mb-3">
+        <h2 class="fw-bold">Hoş Geldin, {{ profile.user.username }}! 🚀</h2>
+        <p class="text-muted fs-5">Aidiyet ile hedeflerine adım adım yaklaşıyorsun.</p>
+        
+        <div class="d-flex gap-2 justify-content-center mb-3">
+            {% if profile.medical_condition != 'none' %}
+                <span class="badge bg-danger fs-6 px-3 py-2 border border-light shadow-sm">
+                    ⚕️ {{ profile.get_medical_condition_display }}
+                </span>
+            {% endif %}
+            {% if profile.athlete_type != 'none' %}
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2 border border-light shadow-sm">
+                    ⚡ {{ profile.get_athlete_type_display }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="col-12 mb-3">
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %} shadow-sm">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="col-md-4 mb-4">
+        <div class="card shadow border-0 bg-light h-100">
+            <div class="card-body text-center">
+                <h5 class="fw-bold mb-3 text-success">📉 İlerleme Özeti</h5>
+                
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded shadow-sm h-100">
+                            <span class="d-block text-muted small">Güncel Kilo</span>
+                            <strong class="fs-4">{{ profile.weight }} kg</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded shadow-sm h-100">
+                            <span class="d-block text-muted small">Kalan Fark</span>
+                            <strong class="fs-4 text-warning">{{ weight_diff }} kg</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded shadow-sm mb-4 border-bottom border-success border-3">
+                    <span class="d-block text-muted small">Diyette Geçen Süre</span>
+                    <strong class="fs-3 text-success">{{ days_passed }} Gün</strong>
+                </div>
+
+                <div class="p-3 bg-white rounded shadow-sm mb-4 border border-info">
+                    <h6 class="fw-bold text-info mb-2">💧 Günlük Su Hedefi</h6>
+                    <div class="progress mb-2" style="height: 20px; border-radius: 10px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" 
+                             style="width: {% widthratio profile.water_drank_today daily_water_target 100 %}%;" 
+                             aria-valuenow="{{ profile.water_drank_today }}" aria-valuemin="0" aria-valuemax="{{ daily_water_target }}">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small fw-bold text-muted">{{ profile.water_drank_today }}L / {{ daily_water_target }}L</span>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="add_water" value="1">
+                            <button type="submit" class="btn btn-sm btn-outline-info fw-bold">+ 250ml İçtim</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="border-top pt-3">
+                    <h6 class="fw-bold text-muted mb-2">⚖️ Tartıldınız mı?</h6>
+                    <form method="POST" class="d-flex justify-content-center">
+                        {% csrf_token %}
+                        <input type="number" step="0.1" class="form-control me-2" name="new_weight" placeholder="Örn: 88.5" required style="max-width: 120px;">
+                        <button type="submit" class="btn btn-sm btn-primary">Güncelle</button>
+                    </form>
+                </div>
+
+                <div class="border-top border-danger pt-3 mt-4 text-center">
+                    <h6 class="fw-bold text-danger mb-1">🍕 Diyeti Bozdun Mu?</h6>
+                    <p class="small text-muted mb-2">Panik yok! Yarına özel detoks programını devreye sokalım.</p>
+                    <form method="POST" onsubmit="return confirm('Emin misiniz? Bunu onayladığınızda yarınki planınız düşük kalorili ve düşük karbonhidratlı bir detoks programına dönüşecektir.');">
+                        {% csrf_token %}
+                        <input type="hidden" name="sos_detox" value="1">
+                        <button type="submit" class="btn btn-danger w-100 fw-bold p-2 text-uppercase" 
+                                {% if profile.needs_detox %} disabled {% endif %}>
+                            {% if profile.needs_detox %}
+                                🚨 SOS Modu Aktif 
+                            {% else %}
+                                🆘 SOS: Telafi Et!
+                            {% endif %}
+                        </button>
+                    </form>
+                    {% if profile.needs_detox %}
+                        <small class="d-block text-danger mt-2 mb-2">Detoks menüsü aktif. Gece 00:00'da sıfırlanacak.</small>
+                        
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="cancel_sos" value="1">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Yanlışlıkla Bastım (İptal Et)</button>
+                        </form>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card shadow border-success h-100">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold">Aktif Diyet Planınız</h5>
+                <span class="badge bg-light text-success fs-6">{{ profile.current_diet.calories }} kcal</span>
+            </div>
+            <div class="card-body">
+                <h4 class="fw-bold">{{ profile.current_diet.title }}</h4>
+                <p class="text-muted">{{ profile.current_diet.description }}</p>
+                
+                <hr>
+                <h6 class="fw-bold text-success mb-3">🍽️ 7 Günlük Klinik Menünüz</h6>
+                <div class="bg-light p-3 rounded border" style="max-height: 500px; overflow-y: auto;">
+                    {{ profile.current_diet.meals_content|safe }}
+                </div>
+                
+                <div class="mt-4 d-flex gap-2">
+                    <a href="{% url 'generate_diet' %}" class="btn btn-outline-secondary w-50 fw-bold">Diyetimi Değiştir</a>
+                    <a href="{% url 'profile' %}" class="btn btn-outline-success w-50 fw-bold">Fiziksel Verilerimi Güncelle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
